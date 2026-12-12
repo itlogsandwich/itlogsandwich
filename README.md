@@ -1,21 +1,4 @@
-<h1> [Do not perceive me.] </h1>
-<section class = "info">
-  <h3>
-    ████████
-  </h3>
-  <p>
-    <strong> Subject Name: </strong> ███ Hansen ███
-  </p>
-  
-  <p>
-    <strong> Subject Class: </strong> █████
-  </p>
-  <p>
-    <strong> Status: </strong> Barely Surviving
-  </p>
-</section>
-<!---
-itlogsandwich/itlogsandwich is a ✨ special ✨ repository because its `README.md` (this file) appears on your GitHub profile.
-You can click the Preview link to take a look at your changes.
---->
-
+<p align="center">
+  <img src="assets/demo.gif" alt="FILE ███-████ — ACCESS RESTRICTED" width="800">
+</p>
+<p align="center"><code>git clone https://github.com/itlogsandwich/itlogsandwich && cd itlogsandwich && cargo run</code> — if you must.</p>
