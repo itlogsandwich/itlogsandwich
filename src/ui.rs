@@ -5,11 +5,11 @@ use ratatui::{
     layout::{Constraint, Layout, Rect},
     style::{Style, Stylize},
     text::{Line, Span},
-    widgets::{Block, BorderType, Clear, Gauge, Paragraph, Tabs},
+    widgets::{Block, BorderType, Clear, Gauge, Paragraph, Tabs, Wrap},
     Frame,
 };
 
-pub const MIN_W: u16 = 60;
+pub const MIN_W: u16 = 64;
 pub const MIN_H: u16 = 18;
 
 /// Ticks of "ACCESS GRANTED" at the end of the boot screen.
@@ -77,7 +77,7 @@ fn draw_dossier(frame: &mut Frame, app: &mut App, area: Rect) {
             })
             .collect(),
     };
-    frame.render_widget(Paragraph::new(lines), body);
+    frame.render_widget(Paragraph::new(lines).wrap(Wrap { trim: true }), body);
 
     let intensity = if app.rng.chance(0.05) { 0.4 } else { 0.0 };
     let [left, right] = Layout::horizontal([Constraint::Min(0), Constraint::Length(26)]).areas(status);
@@ -144,6 +144,27 @@ mod tests {
         let mut t = Terminal::new(TestBackend::new(w, h)).unwrap();
         t.draw(|f| draw(f, &mut app)).unwrap();
         t.backend().buffer().content().iter().map(|c| c.symbol()).collect()
+    }
+
+    #[test]
+    fn min_size_shows_whole_words() {
+        let mut app = App::new(1);
+        for _ in 0..BOOT_TICKS + 200 {
+            app.on_tick();
+        }
+        for (key, words) in [('2', ["compulsive", "Rust.", "unknown.", "midnight."]), ('3', ["blink.", "is'.", "failed.", "personally."])] {
+            app.on_key(ratatui::crossterm::event::KeyCode::Char(key));
+            for _ in 0..200 {
+                app.on_tick();
+            }
+            let mut t = Terminal::new(TestBackend::new(MIN_W, MIN_H)).unwrap();
+            t.draw(|f| draw(f, &mut app)).unwrap();
+            let s: String = t.backend().buffer().content().iter().map(|c| c.symbol()).collect();
+            assert!(s.contains("Incident Log"), "tab row cut off");
+            for w in words {
+                assert!(s.contains(w), "{w} cut off");
+            }
+        }
     }
 
     #[test]
